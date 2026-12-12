@@ -10,11 +10,12 @@
   <style>
     :root {
       --bg: #070d19;
-      --card: #10192b;
+      --surface: #0f172a;
       --field: #091120;
       --line: #233352;
       --cyan: #38bdf8;
       --violet: #a855f7;
+      --emerald: #34d399;
       --text: #e2e8f0;
       --muted: #94a3b8;
     }
@@ -28,35 +29,43 @@
       color: var(--text);
     }
     .app {
-      max-width: 480px;
+      max-width: 520px;
       margin: 0 auto;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 18px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
     .brand {
-      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 14px;
     }
     .brand img {
-      width: 76px;
-      height: 76px;
-      border-radius: 18px;
-      margin-bottom: 6px;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
       object-fit: cover;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
     }
-    h1 {
+    .brand h1 {
       margin: 0;
       font-size: 15px;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.4px;
       color: #c4b5fd;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
     }
     label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--muted);
       margin: 10px 0 5px;
     }
@@ -67,52 +76,89 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 15px;
+      font-size: 14.5px;
       outline: none;
+      transition: border-color 0.15s ease;
     }
     textarea:focus, input[type="text"]:focus, select:focus {
       border-color: var(--cyan);
     }
-    .row {
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      background: var(--field);
+      color: #cbd5e1;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--cyan);
+      color: #f8fafc;
+    }
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 6px;
       align-items: end;
     }
+    .hidden { display: none; }
     input[type="range"] {
       width: 100%;
       accent-color: var(--cyan);
     }
-    .btns {
+    .actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
       margin-top: 12px;
     }
-    button {
+    button.btn {
       border: 0;
       border-radius: 12px;
       padding: 11px 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       cursor: pointer;
-      color: #f8fafc;
     }
     .btn-encode {
       background: linear-gradient(135deg, #0ea5e9, var(--cyan));
       color: #061326;
     }
-    .btn-auto {
+    .btn-decode {
       background: linear-gradient(135deg, #6d28d9, var(--violet));
+      color: #f8fafc;
+    }
+    .btn-swap {
+      background: var(--field);
+      color: #bae6fd;
+      border: 1px solid var(--line);
+      padding: 11px 14px;
+    }
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
     }
     .btn-ghost {
-      width: 100%;
-      margin-top: 8px;
       background: var(--field);
       border: 1px solid var(--line);
       color: #bae6fd;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .out-box {
       margin-top: 12px;
@@ -122,29 +168,31 @@
       padding: 12px;
     }
     .badge {
-      font-size: 11px;
-      color: var(--cyan);
-      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--cyan);
+      margin-bottom: 6px;
     }
+    .badge .perf { color: var(--emerald); }
     .out-text {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
+      line-height: 1.45;
       word-break: break-word;
       white-space: pre-wrap;
       min-height: 24px;
     }
     .scans {
       margin-top: 10px;
-      max-height: 190px;
+      max-height: 210px;
       overflow-y: auto;
       background: var(--field);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 8px;
+      padding: 6px;
       font-family: ui-monospace, SFMono-Regular, monospace;
       font-size: 12px;
     }
@@ -156,230 +204,409 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    .scan-row:hover {
-      background: rgba(148, 163, 184, 0.12);
-    }
+    .scan-row:hover { background: rgba(148, 163, 184, 0.12); }
     .scan-row.best {
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #e0f2fe;
       font-weight: 700;
     }
+    @media (max-width: 420px) {
+      .grid-2, .sub-actions { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
-    <div class="brand">
+    <header class="brand">
       <img src="logo.png" alt="RK Auto Encoder and Decoder" />
-      <h1>RK AUTO ENCODER AND DECODER</h1>
-    </div>
-
-    <label for="msg">Input Message (Any Text — No Key Needed to Decode)</label>
-    <textarea id="msg" rows="3" placeholder="Paste any Caesar, repeating-key, ROT13, or Atbash text..."></textarea>
-
-    <div class="row">
       <div>
-        <label for="shift">Shift: <strong id="shiftVal">+1</strong></label>
-        <input id="shift" type="range" min="1" max="25" value="1" />
+        <h1>RK AUTO ENCODER AND DECODER</h1>
+        <p>Caesar, ROT13, Atbash, Vigenère, Base64, Hex, Binary, URL, HTML &amp; Morse</p>
       </div>
+    </header>
+
+    <label for="msg">Script / Message</label>
+    <textarea id="msg" rows="3" placeholder="Enter any text or paste encoded output (e.g. Hello World)...">Hello World</textarea>
+
+    <div class="chips" aria-label="Common sample inputs">
+      <button type="button" class="chip" data-sample="Hello World">Hello World</button>
+      <button type="button" class="chip" data-sample="Uryyb Jbeyq">ROT13 sample</button>
+      <button type="button" class="chip" data-sample="SGVsbG8gV29ybGQ=">Base64 sample</button>
+      <button type="button" class="chip" data-sample="48 65 6c 6c 6f">Hex sample</button>
+      <button type="button" class="chip" data-sample=".... . .-.. .-.. --- / .-- --- .-. .-.. -..">Morse sample</button>
+    </div>
+
+    <div class="grid-2">
       <div>
-        <label for="keyword">Keyword (Optional)</label>
-        <input id="keyword" type="text" placeholder="Leave blank for keyless" />
+        <label for="method">Method</label>
+        <select id="method">
+          <option value="caesar">Caesar Shift (1–25)</option>
+          <option value="rot13">ROT13</option>
+          <option value="atbash">Atbash (A↔Z)</option>
+          <option value="vigenere">Vigenère (Keyword)</option>
+          <option value="base64">Base64 (UTF-8)</option>
+          <option value="hex">Hexadecimal (UTF-8)</option>
+          <option value="binary">Binary (8-bit UTF-8)</option>
+          <option value="url">URL Percent-Encoding</option>
+          <option value="html">HTML Entities</option>
+          <option value="morse">Morse Code</option>
+        </select>
+      </div>
+      <div id="shiftWrap">
+        <label for="shift">Shift: <strong id="shiftVal">+3</strong></label>
+        <input id="shift" type="range" min="1" max="25" value="3" />
+      </div>
+      <div id="keyWrap" class="hidden">
+        <label for="keyword">Keyword</label>
+        <input id="keyword" type="text" value="KEY" placeholder="e.g. KEY or CIPHER" />
       </div>
     </div>
 
-    <div class="btns">
-      <button class="btn-encode" id="encodeBtn">ENCODE</button>
-      <button class="btn-auto" id="autoDecodeBtn">AUTO DECODE</button>
+    <div class="actions">
+      <button type="button" class="btn btn-encode" id="encodeBtn">ENCODE</button>
+      <button type="button" class="btn btn-decode" id="autoDecodeBtn">AUTO DECODE</button>
+      <button type="button" class="btn btn-swap" id="swapBtn" title="Move output back to input">⇅</button>
     </div>
-    <button class="btn-ghost" id="copyBtn">Copy Output</button>
-    <button class="btn-ghost" id="savePresetBtn">Save Current Key Preset</button>
 
-    <label for="presets">Saved Key Presets (localStorage)</label>
+    <div class="sub-actions">
+      <button type="button" class="btn-ghost" id="copyBtn">Copy Output</button>
+      <button type="button" class="btn-ghost" id="savePresetBtn">Save Preset</button>
+      <button type="button" class="btn-ghost" id="downloadCardBtn">Export PNG</button>
+    </div>
+
+    <label for="presets">Saved Presets (localStorage)</label>
     <select id="presets">
       <option value="">-- Select saved preset --</option>
     </select>
 
-    <section class="out-box">
+    <section class="out-box" aria-live="polite">
       <div class="badge">
         <span id="statusLabel">READY</span>
-        <span id="metaLabel">Keyless Statistical Engine</span>
+        <span id="metaLabel">Caesar Shift +3</span>
+        <span class="perf" id="perfLabel">0.0 ms</span>
       </div>
       <div class="out-text" id="outText"></div>
     </section>
 
-    <button class="btn-ghost" id="downloadCardBtn">Download Shareable PNG Card</button>
     <div class="scans" id="scans"></div>
   </main>
 
   <canvas id="cardCanvas" width="900" height="460" hidden></canvas>
 
   <script>
-    const PRESET_KEY = "rk_cipher_presets_v1";
+    const PRESET_KEY = "rk_cipher_presets_v2";
     const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const utf8Enc = new TextEncoder();
+    const utf8Dec = new TextDecoder("utf-8", { fatal: true });
+    const htmlHelper = document.createElement("textarea");
 
-    // Standard English monogram probabilities (works across general vocabulary, not fixed word lists)
+    // Precomputed log-probabilities for fast single-pass scoring
     const EN_FREQ = [
       0.08167, 0.01492, 0.02782, 0.04253, 0.12702, 0.02228, 0.02015,
       0.06094, 0.06966, 0.00153, 0.00772, 0.04025, 0.02406, 0.06749,
       0.07507, 0.01929, 0.00095, 0.05987, 0.06327, 0.09056, 0.02758,
       0.00978, 0.02360, 0.00150, 0.01974, 0.00074
     ];
+    const LOG_FREQ = Float64Array.from(EN_FREQ, p => Math.log(p + 0.0002) * 2.4);
 
-    // High-signal English + transliterated Tamil/Thanglish bigrams for short texts and unseen words
-    const BIGRAM_BOOST = {
+    const BIGRAMS = new Map(Object.entries({
       th: 3.6, he: 3.3, in: 3.1, er: 2.9, an: 2.9, re: 2.6, on: 2.5, at: 2.4,
       en: 2.3, nd: 2.3, ti: 2.2, es: 2.2, or: 2.2, te: 2.1, of: 2.0, ed: 2.0,
       is: 2.0, it: 2.0, al: 1.9, ar: 1.9, st: 1.9, to: 1.9, nt: 1.8, ng: 1.8,
       se: 1.8, ha: 1.8, as: 1.8, ou: 1.7, io: 1.7, le: 1.7, ve: 1.7, co: 1.7,
       me: 1.6, de: 1.6, hi: 1.6, ri: 1.6, ro: 1.6, ic: 1.6, ne: 1.6, ea: 1.6,
-      ra: 1.6, ce: 1.5, li: 1.5, ch: 1.5, ll: 1.5, be: 1.5, ma: 1.5, si: 1.5,
-      om: 1.5, ur: 1.5, sh: 1.5, ka: 1.5, aa: 1.4, ee: 1.4, oo: 1.4, na: 1.4,
-      la: 1.4, va: 1.4, pa: 1.4, ta: 1.4, ya: 1.4, ni: 1.4, nj: 1.3
-    };
+      ra: 1.6, li: 1.5, ch: 1.5, ll: 1.5, be: 1.5, ma: 1.5, si: 1.5, om: 1.5,
+      ur: 1.5, sh: 1.5, wo: 1.5, ld: 1.5, el: 1.4, lo: 1.4
+    }));
 
-    // Rare letter pairs penalized to suppress gibberish shifts on any unseen word
-    const BAD_BIGRAMS = new Set([
-      "qj", "qx", "qz", "jq", "jx", "jz", "vq", "vx", "vz", "wq", "wx",
-      "xz", "zx", "kq", "fq", "bx", "cx", "dx", "fx", "gx", "hx", "mx", "px"
+    const TRIGRAMS = new Set([
+      "the", "and", "ing", "ion", "tio", "ent", "ati", "for", "her", "ter",
+      "hat", "tha", "ere", "ate", "his", "con", "res", "ver", "all", "ons",
+      "nce", "men", "ith", "ted", "ers", "pro", "thi", "wit", "are", "ess",
+      "not", "ive", "was", "ect", "rea", "com", "eve", "per", "int", "est",
+      "sta", "cti", "ica", "ist", "ear", "ain", "one", "our", "iti", "rat",
+      "hel", "ell", "llo", "wor", "orl", "rld"
     ]);
 
-    const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
-      ? new Intl.Segmenter("en", { granularity: "word" })
-      : null;
+    const CHAR_TO_MORSE = {
+      A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.",
+      G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..",
+      M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.",
+      S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
+      Y: "-.--", Z: "--..", "0": "-----", "1": ".----", "2": "..---",
+      "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...",
+      "8": "---..", "9": "----."
+    };
+    const MORSE_TO_CHAR = Object.fromEntries(
+      Object.entries(CHAR_TO_MORSE).map(([ch, code]) => [code, ch])
+    );
 
     const $ = id => document.getElementById(id);
+    let lastCandidates = [];
 
     function cleanKey(str) {
       return (str || "").toUpperCase().replace(/[^A-Z]/g, "");
     }
 
-    function transform(text, shift, keyword, dir) {
+    function isPrintableText(str) {
+      if (!str || !str.trim()) return false;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        if ((c < 32 && c !== 9 && c !== 10 && c !== 13) || c === 65533) return false;
+      }
+      return true;
+    }
+
+    function caesarOrVigenere(text, shift, keyword, dir) {
       const key = cleanKey(keyword);
+      const kLen = key.length;
       let kIdx = 0;
-      return text.replace(/[a-z]/gi, ch => {
-        const base = ch <= "Z" ? 65 : 97;
-        const kOff = key ? key.charCodeAt(kIdx++ % key.length) - 65 : 0;
-        const delta = key ? kOff * dir : shift * dir;
-        const pos = (((ch.charCodeAt(0) - base + delta) % 26) + 26) % 26;
-        return String.fromCharCode(base + pos);
-      });
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 65 && code <= 90) {
+          const delta = kLen ? (key.charCodeAt(kIdx++ % kLen) - 65) * dir : shift * dir;
+          out += String.fromCharCode(65 + (((code - 65 + delta) % 26) + 26) % 26);
+        } else if (code >= 97 && code <= 122) {
+          const delta = kLen ? (key.charCodeAt(kIdx++ % kLen) - 65) * dir : shift * dir;
+          out += String.fromCharCode(97 + (((code - 97 + delta) % 26) + 26) % 26);
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
     }
 
     function atbash(text) {
-      return text.replace(/[a-z]/gi, ch => {
-        const base = ch <= "Z" ? 65 : 97;
-        return String.fromCharCode(base + (25 - (ch.charCodeAt(0) - base)));
-      });
-    }
-
-    function getWords(text) {
-      if (segmenter) {
-        const out = [];
-        for (const part of segmenter.segment(text)) {
-          if (part.isWordLike && /[a-z]/i.test(part.segment)) {
-            out.push(part.segment.toLowerCase());
-          }
-        }
-        return out;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 65 && code <= 90) out += String.fromCharCode(90 - (code - 65));
+        else if (code >= 97 && code <= 122) out += String.fromCharCode(122 - (code - 97));
+        else out += text[i];
       }
-      return text.toLowerCase().match(/[a-z]+/g) || [];
+      return out;
     }
 
-    // Scores ANY text using log-likelihood monograms, bigrams, and vowel-ratio shape
+    function encodeBase64(text) {
+      const bytes = utf8Enc.encode(text);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function encodeHex(text) {
+      return Array.from(utf8Enc.encode(text), b => b.toString(16).padStart(2, "0")).join(" ");
+    }
+
+    function encodeBinary(text) {
+      return Array.from(utf8Enc.encode(text), b => b.toString(2).padStart(8, "0")).join(" ");
+    }
+
+    function encodeHtml(text) {
+      return text.replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+    }
+
+    function encodeMorse(text) {
+      return text
+        .toUpperCase()
+        .trim()
+        .split(/\s+/)
+        .map(word =>
+          Array.from(word)
+            .map(ch => CHAR_TO_MORSE[ch] || "")
+            .filter(Boolean)
+            .join(" ")
+        )
+        .filter(Boolean)
+        .join(" / ");
+    }
+
+    // Unified encoder registry covering all 10 predefined methods
+    const ENCODERS = {
+      caesar: (text, shift) => ({
+        text: caesarOrVigenere(text, shift, "", 1),
+        meta: `Caesar Shift +${shift}`
+      }),
+      rot13: text => ({
+        text: caesarOrVigenere(text, 13, "", 1),
+        meta: "ROT13 (+13)"
+      }),
+      atbash: text => ({
+        text: atbash(text),
+        meta: "Atbash (A↔Z)"
+      }),
+      vigenere: (text, _, kw) => {
+        const key = cleanKey(kw) || "KEY";
+        return {
+          text: caesarOrVigenere(text, 0, key, 1),
+          meta: `Vigenère Key: ${key}`
+        };
+      },
+      base64: text => ({ text: encodeBase64(text), meta: "Base64 (UTF-8)" }),
+      hex: text => ({ text: encodeHex(text), meta: "Hexadecimal (UTF-8)" }),
+      binary: text => ({ text: encodeBinary(text), meta: "Binary (8-bit UTF-8)" }),
+      url: text => ({ text: encodeURIComponent(text), meta: "URL Percent-Encoding" }),
+      html: text => ({ text: encodeHtml(text), meta: "HTML Entities" }),
+      morse: text => ({ text: encodeMorse(text), meta: "Morse Code" })
+    };
+
+    function detectExactFormats(raw) {
+      const s = raw.trim();
+      const hits = [];
+
+      const binClean = s.replace(/\s+/g, "");
+      if (/^[01]{8,}$/.test(binClean) && binClean.length % 8 === 0) {
+        try {
+          const bytes = new Uint8Array(binClean.match(/.{8}/g).map(b => parseInt(b, 2)));
+          const out = utf8Dec.decode(bytes);
+          if (isPrintableText(out)) hits.push({ method: "Binary (UTF-8)", text: out, score: 999 });
+        } catch {}
+      }
+
+      const hexClean = s.replace(/^(0x)+/i, "").replace(/[\s:-]+/g, "");
+      if (/^[0-9a-f]{4,}$/i.test(hexClean) && hexClean.length % 2 === 0 && !/^\d+$/.test(hexClean)) {
+        try {
+          const bytes = new Uint8Array(hexClean.match(/.{2}/g).map(h => parseInt(h, 16)));
+          const out = utf8Dec.decode(bytes);
+          if (isPrintableText(out)) hits.push({ method: "Hex (UTF-8)", text: out, score: 995 });
+        } catch {}
+      }
+
+      const b64Norm = s.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      if (b64Norm.length >= 4 && b64Norm.length % 4 === 0 && /^[A-Za-z0-9+/]+=*$/.test(b64Norm)) {
+        try {
+          const bin = atob(b64Norm);
+          const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+          const out = utf8Dec.decode(bytes);
+          if (out !== s && isPrintableText(out)) {
+            hits.push({ method: "Base64 (UTF-8)", text: out, score: 990 });
+          }
+        } catch {}
+      }
+
+      if (/%[0-9a-f]{2}/i.test(s)) {
+        try {
+          const out = decodeURIComponent(s.replace(/\+/g, " "));
+          if (out !== s && isPrintableText(out)) {
+            hits.push({ method: "URL Decode", text: out, score: 985 });
+          }
+        } catch {}
+      }
+
+      if (/&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(s)) {
+        htmlHelper.innerHTML = s;
+        if (htmlHelper.value !== s) {
+          hits.push({ method: "HTML Entities", text: htmlHelper.value, score: 980 });
+        }
+      }
+
+      if (/^[.\-\s/|]+$/.test(s) && /[.\-]/.test(s)) {
+        const out = s
+          .split(/\s*\/\s*|\s*\|\s*|\s{3,}/)
+          .map(word => word.trim().split(/\s+/).map(tok => MORSE_TO_CHAR[tok] || "").join(""))
+          .join(" ")
+          .trim();
+        if (out.length >= 2) {
+          hits.push({ method: "Morse Code", text: out, score: 975 });
+        }
+      }
+
+      return hits;
+    }
+
+    function indexOfCoincidence(upperLetters) {
+      const n = upperLetters.length;
+      if (n < 2) return 0;
+      const counts = new Int32Array(26);
+      for (let i = 0; i < n; i++) counts[upperLetters.charCodeAt(i) - 65]++;
+      let sum = 0;
+      for (let i = 0; i < 26; i++) sum += counts[i] * (counts[i] - 1);
+      return sum / (n * (n - 1));
+    }
+
     function scoreLanguage(text) {
       const letters = text.toLowerCase().replace(/[^a-z]/g, "");
       if (!letters.length) return -9999;
 
       let score = 0;
       for (let i = 0; i < letters.length; i++) {
-        const idx = letters.charCodeAt(i) - 97;
-        score += Math.log(EN_FREQ[idx] + 0.0002) * 2.2;
+        score += LOG_FREQ[letters.charCodeAt(i) - 97];
+        if (i + 1 < letters.length) {
+          const bg = BIGRAMS.get(letters.slice(i, i + 2));
+          if (bg) score += bg;
+        }
+        if (i + 2 < letters.length && TRIGRAMS.has(letters.slice(i, i + 3))) {
+          score += 4.2;
+        }
       }
 
-      const words = getWords(text);
-      for (const w of words) {
-        if (w.length >= 3) {
-          const vowels = (w.match(/[aeiouy]/g) || []).length;
-          const ratio = vowels / w.length;
-          if (ratio >= 0.22 && ratio <= 0.65) score += 2.5;
-          else if (vowels === 0) score -= 5.0;
+      const words = text.toLowerCase().match(/[a-z]+/g);
+      if (words) {
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          if (w.length >= 3) {
+            const vowels = (w.match(/[aeiouy]/g) || []).length;
+            const r = vowels / w.length;
+            if (r >= 0.2 && r <= 0.68) score += 2.5;
+            else if (vowels === 0) score -= 6.0;
+          }
         }
-        for (let i = 0; i < w.length - 1; i++) {
-          const bg = w.slice(i, i + 2);
-          if (BIGRAM_BOOST[bg]) score += BIGRAM_BOOST[bg];
-          if (BAD_BIGRAMS.has(bg)) score -= 4.5;
-        }
-        if (/^[^aeiou]{4,}/i.test(w)) score -= 3.5;
       }
-
       return Math.round(score * 100) / 100;
     }
 
-    function chiSquaredForColumn(colLetters, shift) {
+    function chiSquared(colLetters, shift) {
       const n = colLetters.length;
-      if (!n) return 9999;
-      const counts = new Array(26).fill(0);
+      const counts = new Int32Array(26);
       for (let i = 0; i < n; i++) {
-        const dec = (colLetters.charCodeAt(i) - 65 - shift + 26) % 26;
-        counts[dec]++;
+        counts[(colLetters.charCodeAt(i) - 65 - shift + 26) % 26]++;
       }
       let chi = 0;
       for (let i = 0; i < 26; i++) {
-        const expected = EN_FREQ[i] * n;
-        const diff = counts[i] - expected;
-        chi += (diff * diff) / expected;
+        const exp = EN_FREQ[i] * n;
+        const d = counts[i] - exp;
+        chi += (d * d) / exp;
       }
       return chi;
     }
 
-    // Keyless repeating-key (Vigenère) recovery across key lengths 2..12
     function crackRepeatingKey(text) {
       const letters = text.toUpperCase().replace(/[^A-Z]/g, "");
-      if (letters.length < 14) return [];
+      if (letters.length < 40) return [];
 
-      const maxLen = Math.min(12, Math.floor(letters.length / 4));
-      const found = [];
-      const seenKeys = new Set();
-
-      for (let keyLen = 2; keyLen <= maxLen; keyLen++) {
+      const maxLen = Math.min(10, Math.floor(letters.length / 8));
+      const results = [];
+      for (let len = 2; len <= maxLen; len++) {
+        let avgIc = 0;
         let key = "";
-        for (let col = 0; col < keyLen; col++) {
+        for (let col = 0; col < len; col++) {
           let slice = "";
-          for (let i = col; i < letters.length; i += keyLen) slice += letters[i];
-          let bestShift = 0;
+          for (let i = col; i < letters.length; i += len) slice += letters[i];
+          avgIc += indexOfCoincidence(slice);
+          let bestS = 0;
           let bestChi = Infinity;
           for (let s = 0; s < 26; s++) {
-            const chi = chiSquaredForColumn(slice, s);
+            const chi = chiSquared(slice, s);
             if (chi < bestChi) {
               bestChi = chi;
-              bestShift = s;
+              bestS = s;
             }
           }
-          key += ALPHA[bestShift];
+          key += ALPHA[bestS];
         }
-        // Skip trivial all-same-letter keys already covered by Caesar shifts
-        if (new Set(key).size === 1 || seenKeys.has(key)) continue;
-        seenKeys.add(key);
-
-        const decoded = transform(text, 0, key, -1);
-        found.push({
-          method: `Key "${key}"`,
-          key,
+        avgIc /= len;
+        if (avgIc < 0.058 || new Set(key).size === 1) continue;
+        const decoded = caesarOrVigenere(text, 0, key, -1);
+        results.push({
+          method: `Vigenère "${key}"`,
           shift: null,
           text: decoded,
-          score: scoreLanguage(decoded) - keyLen * 1.1
+          score: scoreLanguage(decoded)
         });
       }
-      return found;
-    }
-
-    function normalizeFormat(decoded, original) {
-      // Collapse accidental double spaces inside lines while preserving line breaks
-      return decoded
-        .split(/\r?\n/)
-        .map(line => line.replace(/[ \t]{2,}/g, " ").trim())
-        .join("\n") || original;
+      return results;
     }
 
     function escapeHtml(str) {
@@ -388,104 +615,138 @@
       );
     }
 
+    function syncMethodControls() {
+      const m = $("method").value;
+      $("shiftWrap").classList.toggle("hidden", m !== "caesar");
+      $("keyWrap").classList.toggle("hidden", m !== "vigenere");
+    }
+
     function runEncode() {
-      const s = parseInt($("shift").value, 10) || 1;
-      const kw = cleanKey($("keyword").value);
-      const res = transform($("msg").value, s, kw, 1);
-      $("outText").textContent = res;
+      const t0 = performance.now();
+      const m = $("method").value;
+      const shift = parseInt($("shift").value, 10) || 3;
+      const kw = $("keyword").value;
+      const res = ENCODERS[m]($("msg").value, shift, kw);
+      $("outText").textContent = res.text;
       $("statusLabel").textContent = "ENCODED";
-      $("metaLabel").textContent = kw ? `Keyword: ${kw}` : `Shift: +${s}`;
+      $("metaLabel").textContent = res.meta;
+      $("perfLabel").textContent = `${(performance.now() - t0).toFixed(2)} ms`;
       $("scans").innerHTML = "";
+      lastCandidates = [];
     }
 
     function runAutoDecode() {
+      const t0 = performance.now();
       const input = $("msg").value;
+      const m = $("method").value;
       const kw = cleanKey($("keyword").value);
 
-      if (kw) {
-        const decoded = normalizeFormat(transform(input, 0, kw, -1), input);
+      if (m === "vigenere" && kw) {
+        const decoded = caesarOrVigenere(input, 0, kw, -1);
         $("outText").textContent = decoded;
         $("statusLabel").textContent = "KEYWORD DECODED";
-        $("metaLabel").textContent = `Key: ${kw}`;
+        $("metaLabel").textContent = `Vigenère Key: ${kw}`;
+        $("perfLabel").textContent = `${(performance.now() - t0).toFixed(2)} ms`;
         $("scans").innerHTML =
-          `<div class="scan-row best"><span>-${kw}: ${escapeHtml(decoded)}</span><span>KEY MATCH</span></div>`;
+          `<div class="scan-row best"><span>Vigenère "${escapeHtml(kw)}": ${escapeHtml(decoded.slice(0, 48))}</span><span>KEY MATCH</span></div>`;
+        lastCandidates = [];
         return;
       }
 
-      const candidates = [];
+      const candidates = [...detectExactFormats(input)];
 
-      // Plain / unshifted check
-      candidates.push({
-        method: "Plain (0)",
-        key: "",
-        shift: 0,
-        text: normalizeFormat(input, input),
-        score: scoreLanguage(input) - 0.5
-      });
-
-      // All 25 Caesar shifts
       for (let shift = 1; shift <= 25; shift++) {
-        const decoded = normalizeFormat(transform(input, shift, "", -1), input);
         candidates.push({
-          method: `Shift -${shift}`,
-          key: "",
+          method: shift === 13 ? "ROT13 (-13)" : `Caesar -${shift}`,
           shift,
-          text: decoded,
-          score: scoreLanguage(decoded)
+          text: caesarOrVigenere(input, shift, "", -1),
+          score: 0
         });
       }
+      for (let i = 0; i < candidates.length; i++) {
+        if (candidates[i].score === 0) {
+          candidates[i].score = scoreLanguage(candidates[i].text);
+        }
+      }
 
-      // Atbash mirror alphabet (A<->Z)
-      const mirror = normalizeFormat(atbash(input), input);
+      const mirror = atbash(input);
       candidates.push({
         method: "Atbash",
-        key: "",
         shift: null,
         text: mirror,
-        score: scoreLanguage(mirror) - 0.8
+        score: scoreLanguage(mirror) - 1.0
       });
 
-      // Keyless repeating-keyword recovery (Vigenère)
-      candidates.push(...crackRepeatingKey(input).map(c => ({
-        ...c,
-        text: normalizeFormat(c.text, input)
-      })));
-
+      candidates.push(...crackRepeatingKey(input));
       candidates.sort((a, b) => b.score - a.score);
+      lastCandidates = candidates;
+
       const best = candidates[0];
+      if (!best) return;
 
       if (best.shift && best.shift >= 1 && best.shift <= 25) {
         $("shift").value = best.shift;
         $("shiftVal").textContent = `+${best.shift}`;
       }
       $("outText").textContent = best.text;
-      $("statusLabel").textContent = "KEYLESS AUTO DECODED";
+      $("statusLabel").textContent = "AUTO DECODED";
       $("metaLabel").textContent = `Detected: ${best.method}`;
+      $("perfLabel").textContent = `${(performance.now() - t0).toFixed(2)} ms`;
 
-      $("scans").innerHTML = candidates.slice(0, 14).map((c, i) => `
-        <div class="scan-row ${i === 0 ? "best" : ""}" data-idx="${i}">
-          <span><strong>${escapeHtml(c.method)}</strong>: ${escapeHtml(c.text.slice(0, 48))}</span>
-          <span>${i === 0 ? "BEST" : c.score.toFixed(1)}</span>
-        </div>
-      `).join("");
-
-      $("scans").querySelectorAll(".scan-row").forEach(row => {
-        row.addEventListener("click", () => {
-          const picked = candidates[Number(row.dataset.idx)];
-          if (!picked) return;
-          $("outText").textContent = picked.text;
-          $("metaLabel").textContent = `Selected: ${picked.method}`;
-        });
-      });
+      const frag = document.createDocumentFragment();
+      const limit = Math.min(12, candidates.length);
+      for (let i = 0; i < limit; i++) {
+        const c = candidates[i];
+        const row = document.createElement("div");
+        row.className = i === 0 ? "scan-row best" : "scan-row";
+        row.dataset.idx = String(i);
+        row.innerHTML =
+          `<span><strong>${escapeHtml(c.method)}</strong>: ${escapeHtml(c.text.slice(0, 48))}</span>` +
+          `<span>${i === 0 ? "BEST" : c.score.toFixed(1)}</span>`;
+        frag.appendChild(row);
+      }
+      $("scans").replaceChildren(frag);
     }
 
     function loadPresets() {
       const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
-      $("presets").innerHTML = '<option value="">-- Select saved preset --</option>' +
-        list.map((p, i) =>
-          `<option value="${i}">${p.keyword ? `Keyword: ${p.keyword}` : `Shift: +${p.shift}`}</option>`
-        ).join("");
+      const frag = document.createDocumentFragment();
+      const def = document.createElement("option");
+      def.value = "";
+      def.textContent = "-- Select saved preset --";
+      frag.appendChild(def);
+      list.forEach((p, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = p.label;
+        frag.appendChild(opt);
+      });
+      $("presets").replaceChildren(frag);
     }
+
+    $("scans").addEventListener("click", e => {
+      const row = e.target.closest(".scan-row");
+      if (!row) return;
+      const picked = lastCandidates[Number(row.dataset.idx)];
+      if (!picked) return;
+      $("outText").textContent = picked.text;
+      $("metaLabel").textContent = `Selected: ${picked.method}`;
+    });
+
+    document.querySelector(".chips").addEventListener("click", e => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      $("msg").value = chip.dataset.sample;
+      if (chip.dataset.sample === "Hello World") runEncode();
+      else runAutoDecode();
+    });
+
+    $("swapBtn").addEventListener("click", () => {
+      const out = $("outText").textContent;
+      if (!out) return;
+      $("msg").value = out;
+      runAutoDecode();
+    });
 
     $("copyBtn").addEventListener("click", async () => {
       const text = $("outText").textContent || "";
@@ -499,12 +760,16 @@
     });
 
     $("savePresetBtn").addEventListener("click", () => {
+      const m = $("method").value;
+      const shift = parseInt($("shift").value, 10) || 3;
+      const keyword = cleanKey($("keyword").value) || "KEY";
+      const label = m === "caesar"
+        ? `Caesar +${shift}`
+        : m === "vigenere"
+          ? `Vigenère (${keyword})`
+          : m.toUpperCase();
       const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
-      const entry = {
-        shift: parseInt($("shift").value, 10) || 1,
-        keyword: cleanKey($("keyword").value)
-      };
-      list.unshift(entry);
+      list.unshift({ method: m, shift, keyword, label });
       localStorage.setItem(PRESET_KEY, JSON.stringify(list.slice(0, 12)));
       loadPresets();
       $("statusLabel").textContent = "PRESET SAVED";
@@ -512,12 +777,13 @@
 
     $("presets").addEventListener("change", e => {
       if (e.target.value === "") return;
-      const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
-      const item = list[Number(e.target.value)];
+      const item = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]")[Number(e.target.value)];
       if (!item) return;
+      $("method").value = item.method;
       $("shift").value = item.shift;
       $("shiftVal").textContent = `+${item.shift}`;
       $("keyword").value = item.keyword;
+      syncMethodControls();
     });
 
     $("downloadCardBtn").addEventListener("click", () => {
@@ -543,8 +809,7 @@
 
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 46px ui-monospace, monospace";
-      const display = ($("outText").textContent || "").slice(0, 28);
-      ctx.fillText(display, 56, 255);
+      ctx.fillText(($("outText").textContent || "").slice(0, 28), 56, 255);
 
       ctx.fillStyle = "#c4b5fd";
       ctx.font = "20px system-ui, sans-serif";
@@ -556,6 +821,7 @@
       a.click();
     });
 
+    $("method").addEventListener("change", syncMethodControls);
     $("shift").addEventListener("input", e => {
       $("shiftVal").textContent = `+${e.target.value}`;
     });
@@ -566,7 +832,9 @@
       navigator.serviceWorker.register("./sw.js");
     }
 
+    syncMethodControls();
     loadPresets();
+    runEncode();
   </script>
 </body>
 </html>
