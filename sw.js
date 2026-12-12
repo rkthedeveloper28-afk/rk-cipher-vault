@@ -1,4 +1,4 @@
-const CACHE = "rk-cipher-v3";
+const CACHE = "rk-cipher-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png"];
 
 self.addEventListener("install", e => {
