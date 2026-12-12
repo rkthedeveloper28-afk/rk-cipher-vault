@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RK Cipher Vault</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070d19" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #10192b;
+      --field: #091120;
+      --line: #233352;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #122342, var(--bg) 65%);
+      color: var(--text);
+    }
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .heart-rk {
+      width: 68px;
+      height: 60px;
+      margin: 0 auto 4px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      border: 2px solid var(--cyan);
+      border-radius: 50% 50% 44% 44%;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(168, 85, 247, 0.25);
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #c4b5fd;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--field);
+      color: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--cyan);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      color: #f8fafc;
+    }
+    .btn-encode {
+      background: linear-gradient(135deg, #0ea5e9, var(--cyan));
+      color: #061326;
+    }
+    .btn-auto {
+      background: linear-gradient(135deg, #6d28d9, var(--violet));
+    }
+    .btn-ghost {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--field);
+      border: 1px solid var(--line);
+      color: #bae6fd;
+    }
+    .out-box {
+      margin-top: 12px;
+      background: var(--field);
+      border: 1px solid #3b2d6b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .badge {
+      font-size: 11px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .out-text {
+      font-size: 16px;
+      font-weight: 600;
+      word-break: break-word;
+      min-height: 24px;
+    }
+    .scans {
+      margin-top: 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12.5px;
+    }
+    .scan-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+    .scan-row.best {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="brand">
+      <div class="heart-rk">RK</div>
+      <h1>RK CIPHER VAULT</h1>
+    </div>
+
+    <label for="msg">Input Message (Plaintext or Ciphertext)</label>
+    <textarea id="msg" rows="3" placeholder="Type Ranjith, Nithila, or paste Sbokjui...">Ranjith</textarea>
+
+    <div class="row">
+      <div>
+        <label for="shift">Shift: <strong id="shiftVal">+1</strong></label>
+        <input id="shift" type="range" min="1" max="25" value="1" />
+      </div>
+      <div>
+        <label for="keyword">Keyword (Optional)</label>
+        <input id="keyword" type="text" placeholder="e.g. RK" />
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-encode" id="encodeBtn">ENCODE</button>
+      <button class="btn-auto" id="autoDecodeBtn">AUTO DECODE</button>
+    </div>
+    <button class="btn-ghost" id="copyBtn">Copy Output</button>
+    <button class="btn-ghost" id="savePresetBtn">Save Current Key Preset</button>
+
+    <label for="presets">Saved Key Presets (localStorage)</label>
+    <select id="presets">
+      <option value="">-- Select saved preset --</option>
+    </select>
+
+    <section class="out-box">
+      <div class="badge">
+        <span id="statusLabel">READY</span>
+        <span id="metaLabel">Key: +1</span>
+      </div>
+      <div class="out-text" id="outText">Sbokjui</div>
+    </section>
+
+    <button class="btn-ghost" id="downloadCardBtn">Download Shareable PNG Card</button>
+    <div class="scans" id="scans"></div>
+  </main>
+
+  <canvas id="cardCanvas" width="900" height="460" hidden></canvas>
+
+  <script>
+    const PRESET_KEY = "rk_cipher_presets_v1";
+    const KNOWN_WORDS = new Set([
+      "ranjith", "ranjithkumar", "nithila", "megala", "yuvasri", "sivaneswari",
+      "hello", "hey", "hi", "best", "friend", "friends", "forever", "happy",
+      "birthday", "love", "team", "music", "code", "secret", "vault", "meet",
+      "today", "tomorrow", "good", "morning", "night", "vanakkam", "nanba",
+      "machan", "mass", "semma", "super", "the", "and", "for", "with", "you",
+      "are", "this", "that", "from", "have", "your", "name", "key", "pass"
+    ]);
+    const LETTER_FREQ = {
+      a: 8.2, b: 1.5, c: 2.8, d: 4.3, e: 12.7, f: 2.2, g: 2.0, h: 6.1, i: 7.0,
+      j: 0.2, k: 0.8, l: 4.0, m: 2.4, n: 6.7, o: 7.5, p: 1.9, q: 0.1, r: 6.0,
+      s: 6.3, t: 9.1, u: 2.8, v: 1.0, w: 2.4, x: 0.2, y: 2.0, z: 0.1
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function cleanKey(str) {
+      return (str || "").toUpperCase().replace(/[^A-Z]/g, "");
+    }
+
+    function transform(text, shift, keyword, dir) {
+      const key = cleanKey(keyword);
+      let kIdx = 0;
+      return text.replace(/[a-z]/gi, ch => {
+        const base = ch <= "Z" ? 65 : 97;
+        const kOff = key ? key.charCodeAt(kIdx++ % key.length) - 65 : 0;
+        const delta = key ? kOff * dir : shift * dir;
+        const pos = (((ch.charCodeAt(0) - base + delta) % 26) + 26) % 26;
+        return String.fromCharCode(base + pos);
+      });
+    }
+
+    function scoreCandidate(text) {
+      let score = 0;
+      const words = text.toLowerCase().match(/[a-z]+/g) || [];
+      for (const w of words) {
+        if (KNOWN_WORDS.has(w)) score += 60;
+        for (const known of KNOWN_WORDS) {
+          if (known.length >= 5 && w.includes(known)) score += 35;
+        }
+      }
+      for (const ch of text.toLowerCase()) {
+        if (LETTER_FREQ[ch]) score += LETTER_FREQ[ch];
+      }
+      return Math.round(score * 10) / 10;
+    }
+
+    function runEncode() {
+      const s = parseInt($("shift").value, 10) || 1;
+      const kw = cleanKey($("keyword").value);
+      const res = transform($("msg").value, s, kw, 1);
+      $("outText").textContent = res;
+      $("statusLabel").textContent = "ENCODED";
+      $("metaLabel").textContent = kw ? `Keyword: ${kw}` : `Shift: +${s}`;
+      $("scans").innerHTML = "";
+    }
+
+    function runAutoDecode() {
+      const input = $("msg").value;
+      const kw = cleanKey($("keyword").value);
+
+      if (kw) {
+        const decoded = transform(input, 0, kw, -1);
+        $("outText").textContent = decoded;
+        $("statusLabel").textContent = "KEYWORD DECODED";
+        $("metaLabel").textContent = `Key: ${kw}`;
+        $("scans").innerHTML =
+          `<div class="scan-row best"><span>-${kw}: ${escapeHtml(decoded)}</span><span>KEY MATCH</span></div>`;
+        return;
+      }
+
+      const candidates = Array.from({ length: 25 }, (_, idx) => {
+        const shift = idx + 1;
+        const text = transform(input, shift, "", -1);
+        return { shift, text, score: scoreCandidate(text) };
+      }).sort((a, b) => b.score - a.score);
+
+      const best = candidates[0];
+      $("shift").value = best.shift;
+      $("shiftVal").textContent = `+${best.shift}`;
+      $("outText").textContent = best.text;
+      $("statusLabel").textContent = "AUTO DECODED";
+      $("metaLabel").textContent = `Detected Shift: -${best.shift}`;
+
+      $("scans").innerHTML = candidates.map((c, i) => `
+        <div class="scan-row ${i === 0 ? "best" : ""}">
+          <span>-${c.shift}: ${escapeHtml(c.text)}</span>
+          <span>${i === 0 ? "BEST MATCH" : c.score}</span>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])
+      );
+    }
+
+    function loadPresets() {
+      const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
+      $("presets").innerHTML = '<option value="">-- Select saved preset --</option>' +
+        list.map((p, i) =>
+          `<option value="${i}">${p.keyword ? `Keyword: ${p.keyword}` : `Shift: +${p.shift}`}</option>`
+        ).join("");
+    }
+
+    $("copyBtn").addEventListener("click", async () => {
+      const text = $("outText").textContent || "";
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("statusLabel").textContent = "COPIED";
+      } catch {
+        $("statusLabel").textContent = "SELECT & COPY";
+      }
+    });
+
+    $("savePresetBtn").addEventListener("click", () => {
+      const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
+      const entry = {
+        shift: parseInt($("shift").value, 10) || 1,
+        keyword: cleanKey($("keyword").value)
+      };
+      list.unshift(entry);
+      localStorage.setItem(PRESET_KEY, JSON.stringify(list.slice(0, 12)));
+      loadPresets();
+      $("statusLabel").textContent = "PRESET SAVED";
+    });
+
+    $("presets").addEventListener("change", e => {
+      if (e.target.value === "") return;
+      const list = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
+      const item = list[Number(e.target.value)];
+      if (!item) return;
+      $("shift").value = item.shift;
+      $("shiftVal").textContent = `+${item.shift}`;
+      $("keyword").value = item.keyword;
+    });
+
+    $("downloadCardBtn").addEventListener("click", () => {
+      const canvas = $("cardCanvas");
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 900, 460);
+      grad.addColorStop(0, "#091326");
+      grad.addColorStop(1, "#1e1b4b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 460);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 852, 412);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 28px system-ui, sans-serif";
+      ctx.fillText("♥ RK CIPHER VAULT", 56, 86);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "22px system-ui, sans-serif";
+      ctx.fillText(`${$("statusLabel").textContent}  •  ${$("metaLabel").textContent}`, 56, 130);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 46px ui-monospace, monospace";
+      const display = ($("outText").textContent || "").slice(0, 28);
+      ctx.fillText(display, 56, 255);
+
+      ctx.fillStyle = "#c4b5fd";
+      ctx.font = "20px system-ui, sans-serif";
+      ctx.fillText("Decode inside RK Cipher Vault", 56, 390);
+
+      const a = document.createElement("a");
+      a.download = "rk-cipher-card.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    $("shift").addEventListener("input", e => {
+      $("shiftVal").textContent = `+${e.target.value}`;
+    });
+    $("encodeBtn").addEventListener("click", runEncode);
+    $("autoDecodeBtn").addEventListener("click", runAutoDecode);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    loadPresets();
+    runEncode();
+  </script>
+</body>
+</html>
