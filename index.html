@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>RK Cipher Vault</title>
+  <title>RK Auto Encoder and Decoder</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#070d19" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="logo.png" type="image/png" />
   <style>
     :root {
       --bg: #070d19;
@@ -40,27 +40,18 @@
       text-align: center;
       margin-bottom: 14px;
     }
-    .heart-rk {
-      width: 68px;
-      height: 60px;
-      margin: 0 auto 4px;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 22px;
-      letter-spacing: 1px;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      border: 2px solid var(--cyan);
-      border-radius: 50% 50% 44% 44%;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(168, 85, 247, 0.25);
+    .brand img {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      margin-bottom: 6px;
+      object-fit: cover;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
     }
     h1 {
       margin: 0;
-      font-size: 16px;
-      letter-spacing: 2px;
+      font-size: 15px;
+      letter-spacing: 1.6px;
       color: #c4b5fd;
     }
     label {
@@ -173,8 +164,8 @@
 <body>
   <main class="app">
     <div class="brand">
-      <div class="heart-rk">RK</div>
-      <h1>RK CIPHER VAULT</h1>
+      <img src="logo.png" alt="RK Auto Encoder and Decoder" />
+      <h1>RK AUTO ENCODER AND DECODER</h1>
     </div>
 
     <label for="msg">Input Message (Plaintext or Ciphertext)</label>
@@ -373,7 +364,7 @@
 
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 28px system-ui, sans-serif";
-      ctx.fillText("♥ RK CIPHER VAULT", 56, 86);
+      ctx.fillText("♥ RK AUTO ENCODER & DECODER", 56, 86);
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "22px system-ui, sans-serif";
@@ -386,7 +377,7 @@
 
       ctx.fillStyle = "#c4b5fd";
       ctx.font = "20px system-ui, sans-serif";
-      ctx.fillText("Decode inside RK Cipher Vault", 56, 390);
+      ctx.fillText("Decode inside RK Auto Encoder and Decoder", 56, 390);
 
       const a = document.createElement("a");
       a.download = "rk-cipher-card.png";
