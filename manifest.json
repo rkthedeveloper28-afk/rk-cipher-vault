@@ -1,5 +1,5 @@
 {
-  "name": "RK Cipher Vault",
+  "name": "RK Auto Encoder and Decoder",
   "short_name": "RK Cipher",
   "start_url": "./index.html",
   "display": "standalone",
@@ -7,9 +7,9 @@
   "theme_color": "#070d19",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
