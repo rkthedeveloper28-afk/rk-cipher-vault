@@ -28,7 +28,7 @@
       color: var(--text);
     }
     .app {
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--line);
@@ -128,30 +128,36 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .out-text {
       font-size: 16px;
       font-weight: 600;
       word-break: break-word;
+      white-space: pre-wrap;
       min-height: 24px;
     }
     .scans {
       margin-top: 10px;
-      max-height: 170px;
+      max-height: 190px;
       overflow-y: auto;
       background: var(--field);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 8px;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .scan-row {
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       border-radius: 8px;
+      cursor: pointer;
+    }
+    .scan-row:hover {
+      background: rgba(148, 163, 184, 0.12);
     }
     .scan-row.best {
       background: rgba(56, 189, 248, 0.16);
@@ -168,8 +174,8 @@
       <h1>RK AUTO ENCODER AND DECODER</h1>
     </div>
 
-    <label for="msg">Input Message (Plaintext or Ciphertext)</label>
-    <textarea id="msg" rows="3" placeholder="Type Ranjith, Nithila, or paste Sbokjui...">Ranjith</textarea>
+    <label for="msg">Input Message (Any Text — No Key Needed to Decode)</label>
+    <textarea id="msg" rows="3" placeholder="Paste any Caesar, repeating-key, ROT13, or Atbash text..."></textarea>
 
     <div class="row">
       <div>
@@ -178,7 +184,7 @@
       </div>
       <div>
         <label for="keyword">Keyword (Optional)</label>
-        <input id="keyword" type="text" placeholder="e.g. RK" />
+        <input id="keyword" type="text" placeholder="Leave blank for keyless" />
       </div>
     </div>
 
@@ -197,9 +203,9 @@
     <section class="out-box">
       <div class="badge">
         <span id="statusLabel">READY</span>
-        <span id="metaLabel">Key: +1</span>
+        <span id="metaLabel">Keyless Statistical Engine</span>
       </div>
-      <div class="out-text" id="outText">Sbokjui</div>
+      <div class="out-text" id="outText"></div>
     </section>
 
     <button class="btn-ghost" id="downloadCardBtn">Download Shareable PNG Card</button>
@@ -210,19 +216,37 @@
 
   <script>
     const PRESET_KEY = "rk_cipher_presets_v1";
-    const KNOWN_WORDS = new Set([
-      "ranjith", "ranjithkumar", "nithila", "megala", "yuvasri", "sivaneswari",
-      "hello", "hey", "hi", "best", "friend", "friends", "forever", "happy",
-      "birthday", "love", "team", "music", "code", "secret", "vault", "meet",
-      "today", "tomorrow", "good", "morning", "night", "vanakkam", "nanba",
-      "machan", "mass", "semma", "super", "the", "and", "for", "with", "you",
-      "are", "this", "that", "from", "have", "your", "name", "key", "pass"
-    ]);
-    const LETTER_FREQ = {
-      a: 8.2, b: 1.5, c: 2.8, d: 4.3, e: 12.7, f: 2.2, g: 2.0, h: 6.1, i: 7.0,
-      j: 0.2, k: 0.8, l: 4.0, m: 2.4, n: 6.7, o: 7.5, p: 1.9, q: 0.1, r: 6.0,
-      s: 6.3, t: 9.1, u: 2.8, v: 1.0, w: 2.4, x: 0.2, y: 2.0, z: 0.1
+    const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    // Standard English monogram probabilities (works across general vocabulary, not fixed word lists)
+    const EN_FREQ = [
+      0.08167, 0.01492, 0.02782, 0.04253, 0.12702, 0.02228, 0.02015,
+      0.06094, 0.06966, 0.00153, 0.00772, 0.04025, 0.02406, 0.06749,
+      0.07507, 0.01929, 0.00095, 0.05987, 0.06327, 0.09056, 0.02758,
+      0.00978, 0.02360, 0.00150, 0.01974, 0.00074
+    ];
+
+    // High-signal English + transliterated Tamil/Thanglish bigrams for short texts and unseen words
+    const BIGRAM_BOOST = {
+      th: 3.6, he: 3.3, in: 3.1, er: 2.9, an: 2.9, re: 2.6, on: 2.5, at: 2.4,
+      en: 2.3, nd: 2.3, ti: 2.2, es: 2.2, or: 2.2, te: 2.1, of: 2.0, ed: 2.0,
+      is: 2.0, it: 2.0, al: 1.9, ar: 1.9, st: 1.9, to: 1.9, nt: 1.8, ng: 1.8,
+      se: 1.8, ha: 1.8, as: 1.8, ou: 1.7, io: 1.7, le: 1.7, ve: 1.7, co: 1.7,
+      me: 1.6, de: 1.6, hi: 1.6, ri: 1.6, ro: 1.6, ic: 1.6, ne: 1.6, ea: 1.6,
+      ra: 1.6, ce: 1.5, li: 1.5, ch: 1.5, ll: 1.5, be: 1.5, ma: 1.5, si: 1.5,
+      om: 1.5, ur: 1.5, sh: 1.5, ka: 1.5, aa: 1.4, ee: 1.4, oo: 1.4, na: 1.4,
+      la: 1.4, va: 1.4, pa: 1.4, ta: 1.4, ya: 1.4, ni: 1.4, nj: 1.3
     };
+
+    // Rare letter pairs penalized to suppress gibberish shifts on any unseen word
+    const BAD_BIGRAMS = new Set([
+      "qj", "qx", "qz", "jq", "jx", "jz", "vq", "vx", "vz", "wq", "wx",
+      "xz", "zx", "kq", "fq", "bx", "cx", "dx", "fx", "gx", "hx", "mx", "px"
+    ]);
+
+    const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+      ? new Intl.Segmenter("en", { granularity: "word" })
+      : null;
 
     const $ = id => document.getElementById(id);
 
@@ -242,19 +266,126 @@
       });
     }
 
-    function scoreCandidate(text) {
-      let score = 0;
-      const words = text.toLowerCase().match(/[a-z]+/g) || [];
-      for (const w of words) {
-        if (KNOWN_WORDS.has(w)) score += 60;
-        for (const known of KNOWN_WORDS) {
-          if (known.length >= 5 && w.includes(known)) score += 35;
+    function atbash(text) {
+      return text.replace(/[a-z]/gi, ch => {
+        const base = ch <= "Z" ? 65 : 97;
+        return String.fromCharCode(base + (25 - (ch.charCodeAt(0) - base)));
+      });
+    }
+
+    function getWords(text) {
+      if (segmenter) {
+        const out = [];
+        for (const part of segmenter.segment(text)) {
+          if (part.isWordLike && /[a-z]/i.test(part.segment)) {
+            out.push(part.segment.toLowerCase());
+          }
         }
+        return out;
       }
-      for (const ch of text.toLowerCase()) {
-        if (LETTER_FREQ[ch]) score += LETTER_FREQ[ch];
+      return text.toLowerCase().match(/[a-z]+/g) || [];
+    }
+
+    // Scores ANY text using log-likelihood monograms, bigrams, and vowel-ratio shape
+    function scoreLanguage(text) {
+      const letters = text.toLowerCase().replace(/[^a-z]/g, "");
+      if (!letters.length) return -9999;
+
+      let score = 0;
+      for (let i = 0; i < letters.length; i++) {
+        const idx = letters.charCodeAt(i) - 97;
+        score += Math.log(EN_FREQ[idx] + 0.0002) * 2.2;
       }
-      return Math.round(score * 10) / 10;
+
+      const words = getWords(text);
+      for (const w of words) {
+        if (w.length >= 3) {
+          const vowels = (w.match(/[aeiouy]/g) || []).length;
+          const ratio = vowels / w.length;
+          if (ratio >= 0.22 && ratio <= 0.65) score += 2.5;
+          else if (vowels === 0) score -= 5.0;
+        }
+        for (let i = 0; i < w.length - 1; i++) {
+          const bg = w.slice(i, i + 2);
+          if (BIGRAM_BOOST[bg]) score += BIGRAM_BOOST[bg];
+          if (BAD_BIGRAMS.has(bg)) score -= 4.5;
+        }
+        if (/^[^aeiou]{4,}/i.test(w)) score -= 3.5;
+      }
+
+      return Math.round(score * 100) / 100;
+    }
+
+    function chiSquaredForColumn(colLetters, shift) {
+      const n = colLetters.length;
+      if (!n) return 9999;
+      const counts = new Array(26).fill(0);
+      for (let i = 0; i < n; i++) {
+        const dec = (colLetters.charCodeAt(i) - 65 - shift + 26) % 26;
+        counts[dec]++;
+      }
+      let chi = 0;
+      for (let i = 0; i < 26; i++) {
+        const expected = EN_FREQ[i] * n;
+        const diff = counts[i] - expected;
+        chi += (diff * diff) / expected;
+      }
+      return chi;
+    }
+
+    // Keyless repeating-key (Vigenère) recovery across key lengths 2..12
+    function crackRepeatingKey(text) {
+      const letters = text.toUpperCase().replace(/[^A-Z]/g, "");
+      if (letters.length < 14) return [];
+
+      const maxLen = Math.min(12, Math.floor(letters.length / 4));
+      const found = [];
+      const seenKeys = new Set();
+
+      for (let keyLen = 2; keyLen <= maxLen; keyLen++) {
+        let key = "";
+        for (let col = 0; col < keyLen; col++) {
+          let slice = "";
+          for (let i = col; i < letters.length; i += keyLen) slice += letters[i];
+          let bestShift = 0;
+          let bestChi = Infinity;
+          for (let s = 0; s < 26; s++) {
+            const chi = chiSquaredForColumn(slice, s);
+            if (chi < bestChi) {
+              bestChi = chi;
+              bestShift = s;
+            }
+          }
+          key += ALPHA[bestShift];
+        }
+        // Skip trivial all-same-letter keys already covered by Caesar shifts
+        if (new Set(key).size === 1 || seenKeys.has(key)) continue;
+        seenKeys.add(key);
+
+        const decoded = transform(text, 0, key, -1);
+        found.push({
+          method: `Key "${key}"`,
+          key,
+          shift: null,
+          text: decoded,
+          score: scoreLanguage(decoded) - keyLen * 1.1
+        });
+      }
+      return found;
+    }
+
+    function normalizeFormat(decoded, original) {
+      // Collapse accidental double spaces inside lines while preserving line breaks
+      return decoded
+        .split(/\r?\n/)
+        .map(line => line.replace(/[ \t]{2,}/g, " ").trim())
+        .join("\n") || original;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])
+      );
     }
 
     function runEncode() {
@@ -272,7 +403,7 @@
       const kw = cleanKey($("keyword").value);
 
       if (kw) {
-        const decoded = transform(input, 0, kw, -1);
+        const decoded = normalizeFormat(transform(input, 0, kw, -1), input);
         $("outText").textContent = decoded;
         $("statusLabel").textContent = "KEYWORD DECODED";
         $("metaLabel").textContent = `Key: ${kw}`;
@@ -281,31 +412,71 @@
         return;
       }
 
-      const candidates = Array.from({ length: 25 }, (_, idx) => {
-        const shift = idx + 1;
-        const text = transform(input, shift, "", -1);
-        return { shift, text, score: scoreCandidate(text) };
-      }).sort((a, b) => b.score - a.score);
+      const candidates = [];
 
+      // Plain / unshifted check
+      candidates.push({
+        method: "Plain (0)",
+        key: "",
+        shift: 0,
+        text: normalizeFormat(input, input),
+        score: scoreLanguage(input) - 0.5
+      });
+
+      // All 25 Caesar shifts
+      for (let shift = 1; shift <= 25; shift++) {
+        const decoded = normalizeFormat(transform(input, shift, "", -1), input);
+        candidates.push({
+          method: `Shift -${shift}`,
+          key: "",
+          shift,
+          text: decoded,
+          score: scoreLanguage(decoded)
+        });
+      }
+
+      // Atbash mirror alphabet (A<->Z)
+      const mirror = normalizeFormat(atbash(input), input);
+      candidates.push({
+        method: "Atbash",
+        key: "",
+        shift: null,
+        text: mirror,
+        score: scoreLanguage(mirror) - 0.8
+      });
+
+      // Keyless repeating-keyword recovery (Vigenère)
+      candidates.push(...crackRepeatingKey(input).map(c => ({
+        ...c,
+        text: normalizeFormat(c.text, input)
+      })));
+
+      candidates.sort((a, b) => b.score - a.score);
       const best = candidates[0];
-      $("shift").value = best.shift;
-      $("shiftVal").textContent = `+${best.shift}`;
-      $("outText").textContent = best.text;
-      $("statusLabel").textContent = "AUTO DECODED";
-      $("metaLabel").textContent = `Detected Shift: -${best.shift}`;
 
-      $("scans").innerHTML = candidates.map((c, i) => `
-        <div class="scan-row ${i === 0 ? "best" : ""}">
-          <span>-${c.shift}: ${escapeHtml(c.text)}</span>
-          <span>${i === 0 ? "BEST MATCH" : c.score}</span>
+      if (best.shift && best.shift >= 1 && best.shift <= 25) {
+        $("shift").value = best.shift;
+        $("shiftVal").textContent = `+${best.shift}`;
+      }
+      $("outText").textContent = best.text;
+      $("statusLabel").textContent = "KEYLESS AUTO DECODED";
+      $("metaLabel").textContent = `Detected: ${best.method}`;
+
+      $("scans").innerHTML = candidates.slice(0, 14).map((c, i) => `
+        <div class="scan-row ${i === 0 ? "best" : ""}" data-idx="${i}">
+          <span><strong>${escapeHtml(c.method)}</strong>: ${escapeHtml(c.text.slice(0, 48))}</span>
+          <span>${i === 0 ? "BEST" : c.score.toFixed(1)}</span>
         </div>
       `).join("");
-    }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])
-      );
+      $("scans").querySelectorAll(".scan-row").forEach(row => {
+        row.addEventListener("click", () => {
+          const picked = candidates[Number(row.dataset.idx)];
+          if (!picked) return;
+          $("outText").textContent = picked.text;
+          $("metaLabel").textContent = `Selected: ${picked.method}`;
+        });
+      });
     }
 
     function loadPresets() {
@@ -396,7 +567,6 @@
     }
 
     loadPresets();
-    runEncode();
   </script>
 </body>
 </html>
